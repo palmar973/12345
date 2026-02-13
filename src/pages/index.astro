@@ -1,17 +1,197 @@
 ---
-
+import Layout from '../layouts/Layout.astro';
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout title="💖 Para Yola">
+  <!-- ═══ BACKGROUND + OVERLAY ═══ -->
+  <div class="fixed inset-0 bg-[url('/fondo-playa.jpg')] bg-cover bg-center bg-no-repeat"></div>
+  <div class="fixed inset-0 bg-black/55 z-[1]"></div>
+
+  <!-- ═══ QUESTION STATE ═══ -->
+  <main
+    id="question-state"
+    class="relative z-10 min-h-dvh flex items-center justify-center px-4 py-8"
+  >
+    <div class="glass max-w-sm w-full p-8 text-center">
+      <h1 class="text-3xl font-extrabold text-white drop-shadow-md fade-in leading-tight">
+        Hola, amor mío...
+      </h1>
+
+      <p class="mt-4 text-base font-medium text-white/90 drop-shadow-sm fade-in fade-in-delay-1 leading-relaxed">
+        Sé que mañana te vas a disfrutar la playita, pero tengo una pregunta importante:
+      </p>
+
+      <p class="mt-6 text-2xl font-bold text-white drop-shadow-lg fade-in fade-in-delay-2">
+        ¿Quieres ser mi<br />San Valentín? 💕
+      </p>
+
+      <!-- Primary CTA -->
+      <button
+        id="btn-yes"
+        class="mt-8 w-full py-4 px-6 rounded-2xl text-lg font-bold text-white
+               bg-gradient-to-r from-coral-deep to-coral
+               shadow-lg shadow-coral/30
+               hover:shadow-xl hover:shadow-coral/40
+               active:scale-95
+               transition-all duration-200
+               fade-in fade-in-delay-3 cursor-pointer"
+      >
+        ¡Sí, obvio! 💖
+      </button>
+
+      <!-- Evasive "No" (placeholder position — JS will manage it) -->
+      <p id="no-hint" class="mt-4 text-xs text-white/50 fade-in fade-in-delay-4">
+        👇 ¿O prefieres la otra opción?
+      </p>
+    </div>
+  </main>
+
+  <!-- The evasive button lives outside the card, positioned fixed -->
+  <button
+    id="btn-no"
+    class="evasive-btn z-10 py-2.5 px-5 rounded-xl text-sm font-semibold
+           text-white/80 bg-white/15 backdrop-blur-sm border border-white/20
+           shadow-md cursor-pointer"
+  >
+    Mmm... no sé 🤔
+  </button>
+
+  <!-- ═══ CELEBRATION STATE ═══ -->
+  <main
+    id="celebration-state"
+    class="relative z-10 min-h-dvh flex items-center justify-center px-4 py-8 hidden"
+  >
+    <div class="glass max-w-sm w-full p-8 text-center celebrate-pulse">
+      <p class="text-5xl mb-4">🥰</p>
+      <h1 class="text-3xl font-extrabold text-white drop-shadow-md leading-tight fade-in">
+        ¡Sabía que dirías que sí!
+      </h1>
+      <p class="mt-4 text-xl font-bold text-white drop-shadow-sm fade-in fade-in-delay-1">
+        Te amo, esposa mía 💖
+      </p>
+      <p class="mt-3 text-base text-white/80 font-medium fade-in fade-in-delay-2">
+        Feliz San Valentín, amor.<br />Disfruta la playita. 🌊🌅
+      </p>
+      <div class="mt-6 text-3xl fade-in fade-in-delay-3 select-none">
+        🏖️ 💕 🌴
+      </div>
+    </div>
+  </main>
+
+  <!-- Hearts container for celebration particles -->
+  <div id="hearts-container" aria-hidden="true"></div>
+</Layout>
+
+<script>
+  // ─── DOM references ───
+  const questionState = document.getElementById('question-state')!;
+  const celebrationState = document.getElementById('celebration-state')!;
+  const btnYes = document.getElementById('btn-yes')!;
+  const btnNo = document.getElementById('btn-no')! as HTMLButtonElement;
+  const noHint = document.getElementById('no-hint')!;
+  const heartsContainer = document.getElementById('hearts-container')!;
+
+  // ─── Position the "No" button initially ───
+  function positionInitial(): void {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const bw = btnNo.offsetWidth;
+    const bh = btnNo.offsetHeight;
+
+    // Start centered horizontally, below the card
+    btnNo.style.left = `${(vw - bw) / 2}px`;
+    btnNo.style.top = `${Math.min(vh * 0.82, vh - bh - 20)}px`;
+  }
+
+  // ─── Move to random position ───
+  function escapeToRandom(): void {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const bw = btnNo.offsetWidth;
+    const bh = btnNo.offsetHeight;
+
+    const margin = 16;
+    const newX = margin + Math.random() * (vw - bw - margin * 2);
+    const newY = margin + Math.random() * (vh - bh - margin * 2);
+
+    btnNo.style.left = `${newX}px`;
+    btnNo.style.top = `${newY}px`;
+  }
+
+  // ─── Evasive logic: proximity on desktop, touch on mobile ───
+  const ESCAPE_RADIUS = 70; // px
+
+  // Desktop: detect cursor proximity
+  document.addEventListener('pointermove', (e: PointerEvent) => {
+    if (e.pointerType === 'mouse') {
+      const rect = btnNo.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      const dist = Math.hypot(e.clientX - cx, e.clientY - cy);
+      if (dist < ESCAPE_RADIUS) {
+        escapeToRandom();
+      }
+    }
+  });
+
+  // Mobile: detect touch attempt
+  btnNo.addEventListener('pointerdown', (e: PointerEvent) => {
+    e.preventDefault();
+    escapeToRandom();
+  });
+
+  // Also escape on touchstart for extra responsiveness
+  btnNo.addEventListener('touchstart', (e: TouchEvent) => {
+    e.preventDefault();
+    escapeToRandom();
+  }, { passive: false });
+
+  // ─── "Sí" button → celebrate! ───
+  btnYes.addEventListener('click', () => {
+    // Hide question, show celebration
+    questionState.classList.add('hidden');
+    btnNo.classList.add('hidden');
+    noHint.classList.add('hidden');
+    celebrationState.classList.remove('hidden');
+
+    // Spawn hearts
+    spawnHearts();
+  });
+
+  // ─── Hearts celebration ───
+  function spawnHearts(): void {
+    const emojis = ['💖', '💕', '❤️', '🌊', '🌅', '🏖️', '💗', '✨', '🥰', '🌴'];
+    const count = 25;
+
+    for (let i = 0; i < count; i++) {
+      const heart = document.createElement('span');
+      heart.className = 'heart-particle';
+      heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      heart.style.left = `${Math.random() * 100}vw`;
+      heart.style.animationDuration = `${2.5 + Math.random() * 3}s`;
+      heart.style.animationDelay = `${Math.random() * 2}s`;
+      heart.style.fontSize = `${1 + Math.random() * 1.5}rem`;
+      heartsContainer.appendChild(heart);
+    }
+
+    // Clean up after animations
+    setTimeout(() => {
+      heartsContainer.innerHTML = '';
+      // Respawn a second wave, smaller
+      for (let i = 0; i < 12; i++) {
+        const heart = document.createElement('span');
+        heart.className = 'heart-particle';
+        heart.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        heart.style.left = `${Math.random() * 100}vw`;
+        heart.style.animationDuration = `${3 + Math.random() * 3}s`;
+        heart.style.animationDelay = `${Math.random() * 1.5}s`;
+        heart.style.fontSize = `${1 + Math.random() * 1}rem`;
+        heartsContainer.appendChild(heart);
+      }
+    }, 4500);
+  }
+
+  // ─── Initial positioning ───
+  positionInitial();
+  window.addEventListener('resize', positionInitial);
+</script>
